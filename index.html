@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Giungla dei Segnali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   LA GIUNGLA DEI SEGNALI — Foglio di stile
+   Palette pastello, tipografia distintiva, feedback gentili
+   ========================================================= */
+
+:root {
+  /* --- Palette pastello (no sovraccarico sensoriale) --- */
+  --sage:        #9DB39C;
+  --sage-deep:   #6F8A6E;
+  --sand:        #E8D9B8;
+  --sand-warm:   #D9C397;
+  --powder:      #B8D4DD;
+  --powder-deep: #7AA6B3;
+  --terracotta:  #C97D5D;
+  --terracotta-deep: #A45F42;
+  --cream:       #F6EFD9;
+  --cream-soft:  #FAF5E5;
+  --ink:         #3A3A2E;
+  --ink-soft:    #5C5C4D;
+  --soft-green:  #A8C4A2;
+  --soft-red:    #D4A088;
+  --smoke:       #C8C4BC;
+
+  /* --- Tipografia --- */
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-body:    'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* --- Spaziature/raggi --- */
+  --radius-sm: 12px;
+  --radius-md: 22px;
+  --radius-lg: 36px;
+  --shadow-soft: 0 8px 28px rgba(58,58,46,0.10), 0 2px 6px rgba(58,58,46,0.06);
+  --shadow-deep: 0 18px 48px rgba(58,58,46,0.18), 0 4px 10px rgba(58,58,46,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--cream);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================
+   SFONDO GIUNGLA — strati SVG con micro-animazioni
+   ========================================================= */
+.jungle-bg {
+  position: fixed; inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(184,212,221,0.55) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 90%, rgba(232,217,184,0.45) 0%, transparent 55%),
+    linear-gradient(170deg, #F4EAD0 0%, #F6EFD9 45%, #E8DEC2 100%);
+}
+.jungle-bg svg.layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.leaf-sway      { transform-origin: bottom center; animation: sway 7s ease-in-out infinite; }
+.leaf-sway-2    { transform-origin: bottom center; animation: sway 9s ease-in-out infinite reverse; }
+.leaf-sway-slow { transform-origin: bottom right;  animation: sway 11s ease-in-out infinite; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50%      { transform: rotate(2.5deg); }
+}
+
+.sun-rays { animation: rayPulse 8s ease-in-out infinite; transform-origin: 18% 12%; }
+@keyframes rayPulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.55; }
+}
+
+/* Grana morbida sopra lo sfondo per "tessuto pittorico" */
+.jungle-bg::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0.045 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* =========================================================
+   HUD — pannello superiore con livello e streak
+   ========================================================= */
+.hud {
+  position: fixed; top: 18px; left: 18px; right: 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 14px;
+  z-index: 10;
+  pointer-events: none;
+}
+.hud-card {
+  background: var(--cream-soft);
+  border: 2px solid rgba(58,58,46,0.08);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 14px;
+  backdrop-filter: blur(4px);
+}
+.hud-card .label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.hud-card .value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--ink);
+  font-variation-settings: "opsz" 144;
+  line-height: 1;
+}
+.level-badge {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-deep) 100%);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
+}
+.level-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+
+/* Streak: 5 stelline che si accendono */
+.streak-dots { display: flex; gap: 6px; }
+.streak-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(58,58,46,0.10);
+  border: 2px solid rgba(58,58,46,0.12);
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.streak-dot.lit {
+  background: linear-gradient(135deg, #E8C672 0%, #D9A641 100%);
+  border-color: #B58428;
+  box-shadow: 0 0 12px rgba(217,166,65,0.55);
+  transform: scale(1.12);
+}
+
+/* =========================================================
+   ARENA — zona dello stimolo
+   ========================================================= */
+.arena {
+  position: relative;
+  width: 100%; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5;
+}
+
+.stimulus-zone {
+  position: relative;
+  width: min(60vmin, 480px);
+  height: min(60vmin, 480px);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Cerchio "podio" su cui appare lo stimolo */
+.stimulus-pad {
+  position: absolute;
+  width: 88%; height: 88%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(255,253,245,0.7) 0%, rgba(232,217,184,0.35) 60%, transparent 100%);
+  filter: blur(2px);
+}
+
+.stimulus {
+  position: relative;
+  width: 75%; height: 75%;
+  display: flex; align-items: center; justify-content: center;
+  animation: stimulusEnter 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.stimulus svg { width: 100%; height: 100%; overflow: visible; }
+
+@keyframes stimulusEnter {
+  0%   { opacity: 0; transform: scale(0.55) rotate(-8deg); }
+  60%  { opacity: 1; transform: scale(1.06) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* --- Animazione successo: "raccolto" --- */
+.stimulus.success {
+  animation: stimulusSuccess 0.55s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+}
+@keyframes stimulusSuccess {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.18); filter: brightness(1.15); }
+  100% { transform: scale(0.4) translateY(-30px); opacity: 0; }
+}
+.success-glow {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168,196,162,0.55) 0%, transparent 65%);
+  animation: glowPulse 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes glowPulse {
+  0%   { opacity: 0; transform: scale(0.8); }
+  40%  { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* --- Animazione errore: nuvoletta di fumo grigio --- */
+.stimulus.error {
+  animation: stimulusError 0.5s ease-out forwards;
+}
+@keyframes stimulusError {
+  0%   { transform: scale(1); opacity: 1; filter: blur(0); }
+  100% { transform: scale(1.25); opacity: 0; filter: blur(6px); }
+}
+
+.smoke-puff {
+  position: absolute;
+  width: 70%; height: 70%;
+  pointer-events: none;
+}
+.smoke-puff circle {
+  animation: smokeRise 1.1s ease-out forwards;
+}
+@keyframes smokeRise {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -80px) scale(1.4); }
+}
+
+/* Indicatore di tempo (ring che si svuota) */
+.time-ring {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.time-ring circle {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.time-ring .track  { stroke: rgba(58,58,46,0.08); }
+.time-ring .progress {
+  stroke: var(--sage-deep);
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset linear, stroke 0.2s;
+}
+.time-ring.urgent .progress { stroke: var(--terracotta); }
+
+/* =========================================================
+   SCHERMATA INIZIALE / FINE LIVELLO
+   ========================================================= */
+.screen {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+  padding: 24px;
+  background: rgba(246,239,217,0.85);
+  backdrop-filter: blur(8px);
+  animation: screenIn 0.4s ease-out;
+}
+@keyframes screenIn { from { opacity: 0; } to { opacity: 1; } }
+.screen.hidden { display: none; }
+
+.card {
+  background: var(--cream-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-deep);
+  padding: 44px 48px 38px;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  border: 3px solid rgba(58,58,46,0.06);
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--sage) 0%, var(--powder) 33%, var(--sand-warm) 66%, var(--terracotta) 100%);
+}
+
+.card h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 12px;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.01em;
+}
+.card h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--terracotta-deep);
+}
+
+.card p {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0 28px;
+}
+.rule {
+  background: var(--cream);
+  border-radius: var(--radius-md);
+  padding: 18px 14px;
+  border: 2px solid rgba(58,58,46,0.06);
+}
+.rule .icon-box {
+  width: 64px; height: 64px;
+  margin: 0 auto 10px;
+}
+.rule .icon-box svg { width: 100%; height: 100%; }
+.rule .verb {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-bottom: 4px;
+}
+.rule.go .verb     { color: var(--sage-deep); }
+.rule.no-go .verb  { color: var(--terracotta-deep); }
+.rule .what {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-deep) 100%);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  padding: 14px 32px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft), inset 0 -4px 0 rgba(0,0,0,0.14);
+  transition: all 0.2s ease;
+  font-variation-settings: "opsz" 144;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-deep), inset 0 -4px 0 rgba(0,0,0,0.14);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-soft), inset 0 -2px 0 rgba(0,0,0,0.14);
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--sand);
+  border: 2px solid var(--sand-warm);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+/* Banner "promosso/regredito" */
+.banner {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--cream-soft);
+  border-radius: var(--radius-lg);
+  padding: 28px 44px;
+  box-shadow: var(--shadow-deep);
+  z-index: 40;
+  text-align: center;
+  border: 3px solid rgba(58,58,46,0.08);
+  animation: bannerIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  min-width: 280px;
+}
+.banner.gone { animation: bannerOut 0.4s ease-in forwards; }
+@keyframes bannerIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes bannerOut {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+}
+.banner h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.7rem;
+  margin-bottom: 4px;
+  font-variation-settings: "opsz" 144;
+}
+.banner.up h2   { color: var(--sage-deep); }
+.banner.down h2 { color: var(--terracotta-deep); }
+.banner p {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* =========================================================
+   BADGE OBIETTIVO EDUCATIVO (nella home)
+   ========================================================= */
+.objective-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 14px;
+  margin: 0 auto 22px;
+  background: linear-gradient(135deg, rgba(157,179,156,0.18) 0%, rgba(184,212,221,0.22) 100%);
+  border: 2px solid rgba(111,138,110,0.28);
+  border-radius: 999px;
+  text-align: left;
+}
+.objective-badge .obj-icon {
+  width: 32px; height: 32px;
+  flex-shrink: 0;
+  color: var(--sage-deep);
+}
+.objective-badge .obj-icon svg { width: 100%; height: 100%; }
+.objective-badge .obj-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.objective-badge .obj-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.15;
+  font-variation-settings: "opsz" 144;
+}
+.objective-badge .obj-value strong {
+  font-weight: 800;
+  font-style: normal;
+  color: var(--sage-deep);
+}
+
+/* =========================================================
+   PULSANTI CONTROLLO HUD (audio, pausa, home)
+   ========================================================= */
+.hud-controls {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.ctrl-btn {
+  width: 46px; height: 46px;
+  border-radius: var(--radius-md);
+  background: var(--cream-soft);
+  border: 2px solid rgba(58,58,46,0.10);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  transition: all 0.18s ease;
+  padding: 0;
+}
+.ctrl-btn:hover {
+  transform: translateY(-2px);
+  background: var(--cream);
+  border-color: rgba(58,58,46,0.18);
+}
+.ctrl-btn:active { transform: translateY(0); }
+.ctrl-btn svg { width: 22px; height: 22px; }
+.ctrl-btn.muted { color: var(--ink-soft); opacity: 0.6; }
+.ctrl-btn.danger:hover {
+  background: var(--soft-red);
+  border-color: var(--terracotta);
+  color: var(--cream);
+}
+
+/* =========================================================
+   OVERLAY DI PAUSA
+   ========================================================= */
+.pause-overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 45;
+  background: rgba(246,239,217,0.78);
+  backdrop-filter: blur(10px);
+  animation: screenIn 0.3s ease-out;
+}
+.pause-overlay.hidden { display: none; }
+.pause-card {
+  background: var(--cream-soft);
+  border-radius: var(--radius-lg);
+  padding: 40px 48px;
+  text-align: center;
+  box-shadow: var(--shadow-deep);
+  border: 3px solid rgba(58,58,46,0.06);
+  max-width: 380px;
+}
+.pause-card .pause-glyph {
+  width: 84px; height: 84px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--powder) 0%, var(--powder-deep) 100%);
+  color: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.12);
+}
+.pause-card .pause-glyph svg { width: 38px; height: 38px; }
+.pause-card h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-variation-settings: "opsz" 144;
+}
+.pause-card p {
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+  font-size: 1rem;
+}
+
+/* =========================================================
+   DIALOG CONFERMA "TORNA A CASA"
+   ========================================================= */
+.confirm-dialog {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 60;
+  background: rgba(58,58,46,0.45);
+  backdrop-filter: blur(6px);
+  padding: 24px;
+  animation: screenIn 0.25s ease-out;
+}
+.confirm-dialog.hidden { display: none; }
+.confirm-card {
+  background: var(--cream-soft);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px 32px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-deep);
+  border: 3px solid rgba(58,58,46,0.08);
+  animation: bannerIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.confirm-card h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-variation-settings: "opsz" 144;
+}
+.confirm-card p {
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+}
+.confirm-actions {
+  display: flex; gap: 12px; justify-content: center;
+  flex-wrap: wrap;
+}
+.btn-secondary {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 12px 22px;
+  border: 2px solid rgba(58,58,46,0.14);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-variation-settings: "opsz" 144;
+}
+.btn-secondary:hover {
+  background: var(--sand);
+  border-color: var(--sand-warm);
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-deep) 100%);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 12px 22px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.14);
+  transition: all 0.2s ease;
+  font-variation-settings: "opsz" 144;
+}
+.btn-danger:hover { transform: translateY(-1px); }
+
+/* Responsive controlli */
+@media (max-width: 720px) {
+  .ctrl-btn { width: 40px; height: 40px; }
+  .ctrl-btn svg { width: 18px; height: 18px; }
+  .hud-controls { gap: 6px; }
+  .objective-badge {
+    gap: 10px;
+    padding: 9px 16px 9px 12px;
+    margin-bottom: 18px;
+  }
+  .objective-badge .obj-icon { width: 26px; height: 26px; }
+  .objective-badge .obj-value { font-size: 0.82rem; }
+  .objective-badge .obj-label { font-size: 0.62rem; }
+}
+
+/* =========================================================
+   FIRMA
+   ========================================================= */
+.signature {
+  position: fixed;
+  bottom: 14px; right: 18px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  z-index: 9;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.signature::before {
+  content: "✍ ";
+  margin-right: 2px;
+  opacity: 0.6;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 720px) {
+  .hud { top: 12px; left: 12px; right: 12px; gap: 10px; }
+  .hud-card { padding: 10px 14px; gap: 10px; }
+  .hud-card .value { font-size: 1.3rem; }
+  .level-badge { width: 36px; height: 36px; font-size: 1.15rem; }
+  .level-name { display: none; }
+  .streak-dot { width: 14px; height: 14px; }
+  .card { padding: 32px 24px 28px; }
+  .rules { grid-template-columns: 1fr; gap: 12px; }
+  .rule { display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px; }
+  .rule .icon-box { width: 56px; height: 56px; margin: 0; flex-shrink: 0; }
+  .signature { font-size: 0.8rem; bottom: 8px; right: 12px; }
+}
+@media (max-width: 480px) {
+  .hud-card .label { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     SFONDO GIUNGLA (SVG inline, decorativo)
+     ========================================================= -->
+<div class="jungle-bg">
+
+  <!-- Raggi di luce -->
+  <svg class="layer sun-rays" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="sunGlow" cx="0.18" cy="0.12" r="0.5">
+        <stop offset="0%" stop-color="#FAE8B5" stop-opacity="0.7"/>
+        <stop offset="100%" stop-color="#FAE8B5" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ray" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FAE8B5" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#FAE8B5" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <circle cx="216" cy="96" r="320" fill="url(#sunGlow)"/>
+    <polygon points="216,96 80,800 280,800" fill="url(#ray)" opacity="0.5"/>
+    <polygon points="216,96 320,800 540,800" fill="url(#ray)" opacity="0.35"/>
+  </svg>
+
+  <!-- Foglie tropicali in alto a sinistra -->
+  <svg class="layer leaf-sway" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g transform="translate(-40,-30)">
+      <!-- Grande foglia palmata -->
+      <g fill="#9DB39C" stroke="#6F8A6E" stroke-width="2" stroke-linejoin="round">
+        <path d="M 60 0 Q 80 90 30 180 Q 10 130 60 0 Z" opacity="0.85"/>
+        <path d="M 100 -10 Q 140 100 80 200 Q 60 140 100 -10 Z" opacity="0.78"/>
+        <path d="M 150 -5 Q 200 110 140 220 Q 110 150 150 -5 Z" opacity="0.72"/>
+        <path d="M 200 0 Q 260 130 195 240 Q 160 170 200 0 Z" opacity="0.68"/>
+      </g>
+      <!-- Venature -->
+      <g stroke="#6F8A6E" stroke-width="1.4" fill="none" opacity="0.5">
+        <path d="M 60 10 Q 50 85 35 170"/>
+        <path d="M 100 0 Q 95 90 85 190"/>
+        <path d="M 150 5 Q 150 105 140 215"/>
+        <path d="M 200 10 Q 210 120 195 230"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Foglie in basso a destra -->
+  <svg class="layer leaf-sway-2" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g transform="translate(1200,800) scale(-1,-1) translate(-40,-30)">
+      <g fill="#7AA6B3" stroke="#5C8590" stroke-width="2" stroke-linejoin="round">
+        <path d="M 60 0 Q 90 100 35 200 Q 10 140 60 0 Z" opacity="0.7"/>
+        <path d="M 110 -10 Q 150 110 85 215 Q 60 145 110 -10 Z" opacity="0.65"/>
+        <path d="M 165 -5 Q 220 120 150 240 Q 115 160 165 -5 Z" opacity="0.6"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Felce decorativa in basso a sinistra -->
+  <svg class="layer leaf-sway-slow" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g transform="translate(20,720)">
+      <g fill="#9DB39C" opacity="0.7">
+        <ellipse cx="0" cy="0" rx="8" ry="22" transform="rotate(-30) translate(0,-20)"/>
+        <ellipse cx="0" cy="0" rx="8" ry="22" transform="rotate(-10) translate(0,-30)"/>
+        <ellipse cx="0" cy="0" rx="8" ry="22" transform="rotate(10) translate(0,-30)"/>
+        <ellipse cx="0" cy="0" rx="8" ry="22" transform="rotate(30) translate(0,-20)"/>
+        <ellipse cx="0" cy="0" rx="6" ry="16" transform="rotate(-50) translate(0,-12)"/>
+        <ellipse cx="0" cy="0" rx="6" ry="16" transform="rotate(50) translate(0,-12)"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<!-- =========================================================
+     HUD: Livello + Streak (sempre visibili durante il gioco)
+     ========================================================= -->
+<header class="hud" id="hud" style="display:none;">
+  <div class="hud-card" aria-label="Livello attuale">
+    <div class="level-badge" id="levelBadge">1</div>
+    <div>
+      <div class="label">Livello</div>
+      <div class="level-name" id="levelName">Esploratore</div>
+    </div>
+  </div>
+
+  <div class="hud-card" aria-label="Successi consecutivi">
+    <div>
+      <div class="label">Successi consecutivi</div>
+      <div class="streak-dots" id="streakDots" aria-live="polite">
+        <span class="streak-dot"></span>
+        <span class="streak-dot"></span>
+        <span class="streak-dot"></span>
+        <span class="streak-dot"></span>
+        <span class="streak-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pulsanti di controllo: audio, pausa, home -->
+  <div class="hud-controls">
+    <button class="ctrl-btn" id="audioBtn" aria-label="Disattiva audio" title="Audio">
+      <svg id="audioIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M19 5a9 9 0 0 1 0 14"/>
+      </svg>
+    </button>
+    <button class="ctrl-btn" id="pauseBtn" aria-label="Pausa" title="Pausa">
+      <svg id="pauseBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="5" width="4" height="14" rx="1"/>
+        <rect x="14" y="5" width="4" height="14" rx="1"/>
+      </svg>
+    </button>
+    <button class="ctrl-btn danger" id="homeBtn" aria-label="Torna alla schermata iniziale" title="Casa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11.5L12 4l9 7.5"/>
+        <path d="M5 10v10h14V10"/>
+        <path d="M10 20v-6h4v6"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- =========================================================
+     ARENA — qui appaiono gli stimoli
+     ========================================================= -->
+<main class="arena" id="arena" style="display:none;">
+  <div class="stimulus-zone" id="stimulusZone" role="button"
+       aria-label="Tocca solo i frutti buoni e gli animaletti amichevoli"
+       tabindex="0">
+    <div class="stimulus-pad"></div>
+    <svg class="time-ring" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="track"    cx="100" cy="100" r="92"/>
+      <circle class="progress" cx="100" cy="100" r="92" id="timeProgress"/>
+    </svg>
+    <!-- Lo stimolo viene iniettato qui via JS -->
+  </div>
+</main>
+
+<!-- =========================================================
+     SCHERMATA INIZIALE
+     ========================================================= -->
+<div class="screen" id="startScreen">
+  <div class="card">
+    <!-- Badge obiettivo educativo (info per docente/genitore) -->
+    <div class="objective-badge" role="note" aria-label="Obiettivo educativo del gioco">
+      <div class="obj-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a4 4 0 0 0-4 4 3.5 3.5 0 0 0-2 6.3A3.5 3.5 0 0 0 8 19a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3.5 3.5 0 0 0 2-5.7A3.5 3.5 0 0 0 16 7a4 4 0 0 0-4-4z"/>
+          <path d="M12 7v13"/>
+          <path d="M9 10c1 1 2 1 3 1"/>
+          <path d="M15 13c-1 1-2 1-3 1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="obj-label">Obiettivo educativo</div>
+        <div class="obj-value">Potenziamento delle Funzioni Esecutive · <strong>Inibizione della Risposta</strong></div>
+      </div>
+    </div>
+
+    <h1>La Giungla<br><em>dei Segnali</em></h1>
+    <p>Esplora la giungla! Raccogli i frutti buoni e gli amici animali, ma <strong>non toccare</strong> nulla che pizzica o punge.</p>
+
+    <div class="rules">
+      <div class="rule go">
+        <div class="icon-box">
+          <!-- Mela esempio GO -->
+          <svg viewBox="0 0 100 100">
+            <ellipse cx="50" cy="62" rx="32" ry="30" fill="#C97D5D"/>
+            <ellipse cx="42" cy="50" rx="10" ry="8" fill="#E5A487" opacity="0.7"/>
+            <path d="M 50 32 Q 56 22 68 24" stroke="#6F8A6E" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="62" cy="20" rx="8" ry="5" fill="#9DB39C" transform="rotate(25 62 20)"/>
+          </svg>
+        </div>
+        <div class="verb">Tocca!</div>
+        <div class="what">Frutti buoni e<br>animaletti amichevoli</div>
+      </div>
+
+      <div class="rule no-go">
+        <div class="icon-box">
+          <!-- Ragnetto esempio NO-GO -->
+          <svg viewBox="0 0 100 100">
+            <g stroke="#5C5C4D" stroke-width="3" stroke-linecap="round" fill="none">
+              <path d="M 35 55 Q 18 40 12 25"/>
+              <path d="M 35 60 Q 14 60 8 60"/>
+              <path d="M 35 65 Q 18 78 12 92"/>
+              <path d="M 65 55 Q 82 40 88 25"/>
+              <path d="M 65 60 Q 86 60 92 60"/>
+              <path d="M 65 65 Q 82 78 88 92"/>
+            </g>
+            <ellipse cx="50" cy="60" rx="20" ry="18" fill="#5C5C4D"/>
+            <circle cx="44" cy="55" r="3" fill="#FAF5E5"/>
+            <circle cx="56" cy="55" r="3" fill="#FAF5E5"/>
+            <circle cx="44" cy="55" r="1.4" fill="#3A3A2E"/>
+            <circle cx="56" cy="55" r="1.4" fill="#3A3A2E"/>
+          </svg>
+        </div>
+        <div class="verb">Ferma la mano!</div>
+        <div class="what">Cose spinose<br>o pericolose</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="startBtn">Entra nella Giungla →</button>
+    <div class="hint">Su tablet: tocca lo schermo &nbsp;·&nbsp; Su computer: clicca o premi <kbd>Spazio</kbd></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     OVERLAY DI PAUSA
+     ========================================================= -->
+<div class="pause-overlay hidden" id="pauseOverlay" role="dialog" aria-label="Gioco in pausa">
+  <div class="pause-card">
+    <div class="pause-glyph">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="4" width="4" height="16" rx="1"/>
+        <rect x="14" y="4" width="4" height="16" rx="1"/>
+      </svg>
+    </div>
+    <h2>Pausa</h2>
+    <p>La giungla ti aspetta. Quando sei pronto, riprendi.</p>
+    <button class="btn-primary" id="resumeBtn">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path d="M8 5l12 7-12 7z"/>
+      </svg>
+      Riprendi
+    </button>
+  </div>
+</div>
+
+<!-- =========================================================
+     DIALOG CONFERMA "TORNA A CASA"
+     ========================================================= -->
+<div class="confirm-dialog hidden" id="homeConfirm" role="dialog" aria-label="Conferma uscita">
+  <div class="confirm-card">
+    <h2>Vuoi tornare a casa?</h2>
+    <p>Uscirai dalla giungla e i progressi di questa partita ricominceranno dal Livello 1.</p>
+    <div class="confirm-actions">
+      <button class="btn-secondary" id="cancelHomeBtn">No, continuo a giocare</button>
+      <button class="btn-danger" id="confirmHomeBtn">Sì, torno a casa</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     FIRMA
+     ========================================================= -->
+<footer class="signature">Prof. Flavio</footer>
+
+
+<!-- =========================================================
+     SCRIPT — Logica di gioco modulare
+     ========================================================= -->
+<script>
+"use strict";
+
+/* =========================================================
+   0) SOUND ENGINE — Web Audio API
+   Suoni generati al volo: niente file esterni, niente suoni
+   stridenti. Onde sinusoidali con inviluppo morbido (ADSR).
+   AudioContext inizializzato al primo gesto utente per
+   rispettare la policy autoplay dei browser.
+   ========================================================= */
+const SoundEngine = {
+  ctx: null,
+  enabled: true,
+  master: null,
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new Ctx();
+      // Master gain per il volume globale (mai troppo alto)
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.55;
+      this.master.connect(this.ctx.destination);
+    } catch (e) {
+      console.warn('AudioContext non disponibile:', e);
+    }
+  },
+
+  /* Helper: suona una nota con inviluppo morbido (no click) */
+  _tone(freq, duration, opts = {}) {
+    if (!this.enabled || !this.ctx) return;
+    const {
+      type = 'sine',
+      vol = 0.18,
+      delay = 0,
+      glideTo = null,
+      glideTime = null
+    } = opts;
+
+    const t0 = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (glideTo !== null) {
+      osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + (glideTime || duration));
+    }
+    // Inviluppo: attacco breve, decadimento esponenziale (sempre morbido)
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain).connect(this.master);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.05);
+  },
+
+  /* Successo (clic corretto su GO): arpeggio breve maggiore */
+  success() {
+    this._tone(523.25, 0.14, { vol: 0.18, delay: 0 });    // C5
+    this._tone(659.25, 0.18, { vol: 0.18, delay: 0.07 }); // E5
+  },
+
+  /* Corretto rifiuto (NO-GO trattenuto): tono solo, più tenue */
+  correctReject() {
+    this._tone(587.33, 0.18, { vol: 0.13 }); // D5
+  },
+
+  /* Errore: nota grave morbida con glissando discendente.
+     Onda sinusoidale + inviluppo lento = MAI stridente. */
+  error() {
+    this._tone(220, 0.32, {
+      vol: 0.20,
+      glideTo: 165,    // A3 → E3
+      glideTime: 0.28
+    });
+  },
+
+  /* Promozione di livello: arpeggio ascendente festoso pacato */
+  promote() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this._tone(f, 0.20, { vol: 0.18, delay: i * 0.09 });
+    });
+  },
+
+  /* Regressione: due note discendenti gentili (non triste) */
+  regress() {
+    this._tone(440, 0.20, { vol: 0.16, delay: 0 });      // A4
+    this._tone(349.23, 0.26, { vol: 0.16, delay: 0.14 }); // F4
+  },
+
+  /* Pausa: due note discendenti corte */
+  pause() {
+    this._tone(659.25, 0.10, { vol: 0.14, delay: 0 });
+    this._tone(523.25, 0.13, { vol: 0.14, delay: 0.08 });
+  },
+
+  /* Ripresa: due note ascendenti (inverse della pausa) */
+  resume() {
+    this._tone(523.25, 0.10, { vol: 0.14, delay: 0 });
+    this._tone(659.25, 0.13, { vol: 0.14, delay: 0.08 });
+  },
+
+  /* Click UI generico */
+  click() {
+    this._tone(800, 0.06, { type: 'triangle', vol: 0.10 });
+  },
+
+  toggle() {
+    this.enabled = !this.enabled;
+    return this.enabled;
+  }
+};
+
+/* =========================================================
+   1) CONFIGURAZIONE LIVELLI (Zona di Sviluppo Prossimale)
+   - reactionMs: finestra di reazione disponibile
+   - itiMs: pausa fra uno stimolo e l'altro (Inter-Trial Interval)
+   - noGoRate: probabilità che esca uno stimolo NO-GO
+   - distractors: se attivare stimoli con somiglianza percettiva
+   - Difficoltà calibrata per bambini ~8 anni (Federico)
+   ========================================================= */
+const LEVELS = [
+  { n: 1, name: "Esploratore",         reactionMs: 2500, itiMs: 900, noGoRate: 0.25, distractors: false },
+  { n: 2, name: "Avventuriero",        reactionMs: 2100, itiMs: 800, noGoRate: 0.35, distractors: false },
+  { n: 3, name: "Cercatore",           reactionMs: 1700, itiMs: 700, noGoRate: 0.40, distractors: true  },
+  { n: 4, name: "Coraggioso",          reactionMs: 1400, itiMs: 600, noGoRate: 0.45, distractors: true  },
+  { n: 5, name: "Maestro della Giungla", reactionMs: 1100, itiMs: 500, noGoRate: 0.50, distractors: true }
+];
+
+const STREAK_TO_PROMOTE = 5; // Successi consecutivi per salire di livello
+
+/* =========================================================
+   2) LIBRERIA STIMOLI — SVG inline come stringhe
+   Ogni stimolo dichiara:
+   - type: 'GO' | 'NOGO'
+   - palette: colore dominante (per i distrattori)
+   - svg: markup vettoriale ricco di dettagli
+   ========================================================= */
+const STIMULI = [
+
+  // --- STIMOLI GO: frutti e animaletti ---
+  {
+    id: "mela", type: "GO", palette: "rosso",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="mela-grad" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0%" stop-color="#E89880"/>
+          <stop offset="60%" stop-color="#C97D5D"/>
+          <stop offset="100%" stop-color="#A45F42"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="100" cy="115" rx="68" ry="64" fill="url(#mela-grad)"/>
+      <path d="M 60 90 Q 50 70 65 60 Q 78 65 75 85 Z" fill="#FAEDD8" opacity="0.55"/>
+      <path d="M 100 55 Q 110 38 130 38" stroke="#6F4A2E" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M 128 38 Q 145 30 158 38 Q 152 50 138 50 Q 125 48 128 38 Z" fill="#9DB39C" stroke="#6F8A6E" stroke-width="2"/>
+      <path d="M 140 42 Q 145 38 152 40" stroke="#6F8A6E" stroke-width="1.5" fill="none"/>
+    </svg>`
+  },
+  {
+    id: "banana", type: "GO", palette: "giallo",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="banana-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F2D87A"/>
+          <stop offset="100%" stop-color="#D9B441"/>
+        </linearGradient>
+      </defs>
+      <path d="M 50 60 Q 30 130 80 165 Q 130 175 160 145 Q 145 135 130 145 Q 90 155 75 130 Q 60 95 70 65 Z"
+            fill="url(#banana-grad)" stroke="#A78423" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 70 70 Q 60 110 95 145" stroke="#C9A235" stroke-width="2" fill="none" opacity="0.5"/>
+      <path d="M 50 60 Q 45 50 55 45 Q 65 48 60 58" fill="#5C4423" stroke="#3A2A14" stroke-width="2"/>
+      <ellipse cx="158" cy="148" rx="6" ry="3" fill="#FAEDD8" opacity="0.5"/>
+    </svg>`
+  },
+  {
+    id: "fragola", type: "GO", palette: "rosso",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="fragola-grad" cx="0.5" cy="0.3" r="0.7">
+          <stop offset="0%" stop-color="#E89588"/>
+          <stop offset="100%" stop-color="#B85A48"/>
+        </radialGradient>
+      </defs>
+      <path d="M 100 60 Q 50 70 60 130 Q 80 175 100 175 Q 120 175 140 130 Q 150 70 100 60 Z"
+            fill="url(#fragola-grad)" stroke="#8E3F30" stroke-width="2.5"/>
+      <!-- semini -->
+      <g fill="#F4D88A" stroke="#A78423" stroke-width="0.8">
+        <ellipse cx="80"  cy="95"  rx="2.5" ry="3.5" transform="rotate(-15 80 95)"/>
+        <ellipse cx="100" cy="90"  rx="2.5" ry="3.5"/>
+        <ellipse cx="120" cy="95"  rx="2.5" ry="3.5" transform="rotate(15 120 95)"/>
+        <ellipse cx="75"  cy="120" rx="2.5" ry="3.5" transform="rotate(-10 75 120)"/>
+        <ellipse cx="100" cy="118" rx="2.5" ry="3.5"/>
+        <ellipse cx="125" cy="120" rx="2.5" ry="3.5" transform="rotate(10 125 120)"/>
+        <ellipse cx="85"  cy="145" rx="2.5" ry="3.5"/>
+        <ellipse cx="115" cy="145" rx="2.5" ry="3.5"/>
+        <ellipse cx="100" cy="160" rx="2.5" ry="3.5"/>
+      </g>
+      <!-- corona di foglie -->
+      <g fill="#9DB39C" stroke="#6F8A6E" stroke-width="2" stroke-linejoin="round">
+        <path d="M 100 68 L 70 50 L 75 70 Z"/>
+        <path d="M 100 68 L 130 50 L 125 70 Z"/>
+        <path d="M 100 65 L 100 42 L 110 60 Z"/>
+        <path d="M 100 65 L 88 45 L 92 65 Z"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ananas", type: "GO", palette: "giallo",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ananas-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8C672"/>
+          <stop offset="100%" stop-color="#B58428"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="100" cy="125" rx="42" ry="55" fill="url(#ananas-body)" stroke="#7A5814" stroke-width="2.5"/>
+      <!-- griglia rombi -->
+      <g stroke="#7A5814" stroke-width="1.4" fill="none" opacity="0.55">
+        <path d="M 65 90 L 100 105 L 65 120 M 100 105 L 135 90 M 100 105 L 135 120"/>
+        <path d="M 65 120 L 100 135 L 65 150 M 100 135 L 135 120 M 100 135 L 135 150"/>
+        <path d="M 65 150 L 100 165 L 65 180 M 100 165 L 135 150 M 100 165 L 135 180"/>
+      </g>
+      <!-- foglie sopra -->
+      <g fill="#9DB39C" stroke="#6F8A6E" stroke-width="2" stroke-linejoin="round">
+        <path d="M 100 85 L 80 30 L 90 80 Z"/>
+        <path d="M 100 85 L 100 22 L 108 82 Z"/>
+        <path d="M 100 85 L 122 32 L 112 82 Z"/>
+        <path d="M 100 85 L 65 50 L 82 80 Z"/>
+        <path d="M 100 85 L 138 50 L 118 80 Z"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "scimmietta", type: "GO", palette: "marrone",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="scim-fur" cx="0.5" cy="0.4" r="0.7">
+          <stop offset="0%" stop-color="#A07854"/>
+          <stop offset="100%" stop-color="#6F4A2E"/>
+        </radialGradient>
+      </defs>
+      <!-- Orecchie -->
+      <circle cx="55" cy="95" r="20" fill="url(#scim-fur)" stroke="#3A2A14" stroke-width="2.5"/>
+      <circle cx="145" cy="95" r="20" fill="url(#scim-fur)" stroke="#3A2A14" stroke-width="2.5"/>
+      <circle cx="55" cy="95" r="11" fill="#E5C7A8"/>
+      <circle cx="145" cy="95" r="11" fill="#E5C7A8"/>
+      <!-- Testa -->
+      <ellipse cx="100" cy="105" rx="55" ry="52" fill="url(#scim-fur)" stroke="#3A2A14" stroke-width="2.5"/>
+      <!-- Faccia chiara -->
+      <ellipse cx="100" cy="118" rx="38" ry="36" fill="#E5C7A8" stroke="#A78463" stroke-width="2"/>
+      <!-- Occhi -->
+      <ellipse cx="86" cy="105" rx="6" ry="7" fill="#FAF5E5"/>
+      <ellipse cx="114" cy="105" rx="6" ry="7" fill="#FAF5E5"/>
+      <circle cx="86" cy="107" r="3.5" fill="#3A2A14"/>
+      <circle cx="114" cy="107" r="3.5" fill="#3A2A14"/>
+      <circle cx="87" cy="106" r="1.2" fill="#FAF5E5"/>
+      <circle cx="115" cy="106" r="1.2" fill="#FAF5E5"/>
+      <!-- Bocca sorridente -->
+      <path d="M 88 132 Q 100 142 112 132" stroke="#6F4A2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- Naso -->
+      <ellipse cx="100" cy="124" rx="3" ry="2" fill="#6F4A2E"/>
+    </svg>`
+  },
+  {
+    id: "uccellino", type: "GO", palette: "azzurro",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bird-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B8D4DD"/>
+          <stop offset="100%" stop-color="#7AA6B3"/>
+        </linearGradient>
+        <linearGradient id="bird-wing" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7AA6B3"/>
+          <stop offset="100%" stop-color="#5C8590"/>
+        </linearGradient>
+      </defs>
+      <!-- Corpo -->
+      <ellipse cx="105" cy="110" rx="55" ry="45" fill="url(#bird-body)" stroke="#4A707B" stroke-width="2.5"/>
+      <!-- Pancia -->
+      <ellipse cx="100" cy="125" rx="32" ry="28" fill="#FAEDD8" opacity="0.7"/>
+      <!-- Ala -->
+      <path d="M 100 100 Q 130 95 145 115 Q 135 130 110 130 Q 95 120 100 100 Z"
+            fill="url(#bird-wing)" stroke="#4A707B" stroke-width="2"/>
+      <path d="M 110 110 Q 125 112 138 120" stroke="#4A707B" stroke-width="1.4" fill="none" opacity="0.6"/>
+      <!-- Testa -->
+      <circle cx="65" cy="95" r="28" fill="url(#bird-body)" stroke="#4A707B" stroke-width="2.5"/>
+      <!-- Occhio -->
+      <circle cx="58" cy="90" r="6" fill="#FAF5E5"/>
+      <circle cx="58" cy="91" r="3.5" fill="#3A3A2E"/>
+      <circle cx="59" cy="90" r="1.2" fill="#FAF5E5"/>
+      <!-- Becco -->
+      <path d="M 38 95 L 22 92 L 38 102 Z" fill="#D9A641" stroke="#7A5814" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Coda -->
+      <path d="M 158 105 L 175 95 L 170 115 L 175 125 Z" fill="url(#bird-wing)" stroke="#4A707B" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Ciuffo -->
+      <path d="M 60 70 L 55 55 L 65 65 Z" fill="#5C8590"/>
+    </svg>`
+  },
+  {
+    id: "coniglietto", type: "GO", palette: "chiaro",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="rabbit-fur" cx="0.5" cy="0.4" r="0.7">
+          <stop offset="0%" stop-color="#FAF5E5"/>
+          <stop offset="100%" stop-color="#D9C397"/>
+        </radialGradient>
+      </defs>
+      <!-- Orecchie lunghe -->
+      <ellipse cx="80" cy="50" rx="11" ry="35" fill="url(#rabbit-fur)" stroke="#A78463" stroke-width="2.5" transform="rotate(-10 80 50)"/>
+      <ellipse cx="80" cy="50" rx="5" ry="25" fill="#E89880" opacity="0.6" transform="rotate(-10 80 50)"/>
+      <ellipse cx="120" cy="50" rx="11" ry="35" fill="url(#rabbit-fur)" stroke="#A78463" stroke-width="2.5" transform="rotate(10 120 50)"/>
+      <ellipse cx="120" cy="50" rx="5" ry="25" fill="#E89880" opacity="0.6" transform="rotate(10 120 50)"/>
+      <!-- Testa -->
+      <circle cx="100" cy="120" r="50" fill="url(#rabbit-fur)" stroke="#A78463" stroke-width="2.5"/>
+      <!-- Guance -->
+      <circle cx="78" cy="130" r="9" fill="#E89880" opacity="0.45"/>
+      <circle cx="122" cy="130" r="9" fill="#E89880" opacity="0.45"/>
+      <!-- Occhi -->
+      <ellipse cx="85" cy="115" rx="5" ry="6.5" fill="#3A3A2E"/>
+      <ellipse cx="115" cy="115" rx="5" ry="6.5" fill="#3A3A2E"/>
+      <circle cx="86" cy="113" r="1.5" fill="#FAF5E5"/>
+      <circle cx="116" cy="113" r="1.5" fill="#FAF5E5"/>
+      <!-- Naso -->
+      <path d="M 95 130 Q 100 134 105 130 Q 100 140 100 140 Q 100 134 95 130 Z" fill="#E89880" stroke="#A45F42" stroke-width="1.5"/>
+      <!-- Bocca -->
+      <path d="M 100 140 Q 95 148 88 145" stroke="#6F4A2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M 100 140 Q 105 148 112 145" stroke="#6F4A2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Baffi -->
+      <g stroke="#A78463" stroke-width="1.2" stroke-linecap="round" opacity="0.7">
+        <line x1="65" y1="138" x2="80" y2="138"/>
+        <line x1="65" y1="143" x2="80" y2="142"/>
+        <line x1="135" y1="138" x2="120" y2="138"/>
+        <line x1="135" y1="143" x2="120" y2="142"/>
+      </g>
+    </svg>`
+  },
+
+  // --- STIMOLI NO-GO: cose che pizzicano o pungono ---
+  {
+    id: "ragnetto", type: "NOGO", palette: "scuro",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Zampe -->
+      <g stroke="#3A3A2E" stroke-width="5" stroke-linecap="round" fill="none">
+        <path d="M 75 100 Q 40 75 25 50"/>
+        <path d="M 75 110 Q 30 110 18 105"/>
+        <path d="M 75 120 Q 38 145 28 170"/>
+        <path d="M 80 130 Q 60 165 45 180"/>
+        <path d="M 125 100 Q 160 75 175 50"/>
+        <path d="M 125 110 Q 170 110 182 105"/>
+        <path d="M 125 120 Q 162 145 172 170"/>
+        <path d="M 120 130 Q 140 165 155 180"/>
+      </g>
+      <!-- Corpo -->
+      <ellipse cx="100" cy="115" rx="40" ry="35" fill="#3A3A2E" stroke="#1F1F18" stroke-width="2"/>
+      <ellipse cx="92" cy="105" rx="14" ry="10" fill="#5C5C4D" opacity="0.7"/>
+      <!-- Occhi (8 occhi inquietanti) -->
+      <g fill="#FAF5E5">
+        <circle cx="88" cy="105" r="4"/>
+        <circle cx="100" cy="103" r="4"/>
+        <circle cx="112" cy="105" r="4"/>
+        <circle cx="94" cy="115" r="3"/>
+        <circle cx="106" cy="115" r="3"/>
+      </g>
+      <g fill="#3A3A2E">
+        <circle cx="88" cy="106" r="1.8"/>
+        <circle cx="100" cy="104" r="1.8"/>
+        <circle cx="112" cy="106" r="1.8"/>
+        <circle cx="94" cy="116" r="1.4"/>
+        <circle cx="106" cy="116" r="1.4"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "durian", type: "NOGO", palette: "marrone",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="durian-grad" cx="0.5" cy="0.4" r="0.7">
+          <stop offset="0%" stop-color="#A07854"/>
+          <stop offset="100%" stop-color="#6F4A2E"/>
+        </radialGradient>
+      </defs>
+      <!-- Spine esterne -->
+      <g fill="#5C4423" stroke="#3A2A14" stroke-width="1.5" stroke-linejoin="round">
+        <polygon points="100,30 95,55 105,55"/>
+        <polygon points="65,40 65,65 78,60"/>
+        <polygon points="135,40 135,65 122,60"/>
+        <polygon points="40,75 50,95 55,80"/>
+        <polygon points="160,75 150,95 145,80"/>
+        <polygon points="30,115 50,115 45,100"/>
+        <polygon points="170,115 150,115 155,100"/>
+        <polygon points="40,150 55,140 50,160"/>
+        <polygon points="160,150 145,140 150,160"/>
+        <polygon points="70,175 80,160 90,170"/>
+        <polygon points="130,175 120,160 110,170"/>
+        <polygon points="100,180 95,165 105,165"/>
+      </g>
+      <!-- Corpo del frutto -->
+      <ellipse cx="100" cy="110" rx="55" ry="55" fill="url(#durian-grad)" stroke="#3A2A14" stroke-width="2"/>
+      <!-- Spine interne (texture) -->
+      <g fill="#5C4423" stroke="#3A2A14" stroke-width="1" stroke-linejoin="round">
+        <polygon points="80,80 75,95 88,90"/>
+        <polygon points="100,75 95,90 108,90"/>
+        <polygon points="120,82 115,98 128,92"/>
+        <polygon points="75,110 70,125 85,118"/>
+        <polygon points="100,105 95,120 108,118"/>
+        <polygon points="125,108 120,123 132,118"/>
+        <polygon points="82,135 78,148 92,142"/>
+        <polygon points="105,138 100,150 113,148"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "cactus", type: "NOGO", palette: "verde",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cactus-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#7A8E6E"/>
+          <stop offset="50%" stop-color="#9DB39C"/>
+          <stop offset="100%" stop-color="#6F8A6E"/>
+        </linearGradient>
+      </defs>
+      <!-- Corpo principale -->
+      <rect x="80" y="60" width="40" height="120" rx="20" fill="url(#cactus-grad)" stroke="#4F6249" stroke-width="2.5"/>
+      <!-- Braccio sinistro -->
+      <path d="M 80 100 Q 55 100 55 80 L 55 70 Q 55 65 60 65 Q 65 65 65 70 L 65 85 Q 65 92 80 92 Z"
+            fill="url(#cactus-grad)" stroke="#4F6249" stroke-width="2.5"/>
+      <!-- Braccio destro -->
+      <path d="M 120 115 Q 145 115 145 95 L 145 85 Q 145 80 140 80 Q 135 80 135 85 L 135 100 Q 135 107 120 107 Z"
+            fill="url(#cactus-grad)" stroke="#4F6249" stroke-width="2.5"/>
+      <!-- Spine -->
+      <g stroke="#3A3A2E" stroke-width="1.4" stroke-linecap="round">
+        <line x1="80" y1="80" x2="74" y2="80"/>
+        <line x1="80" y1="100" x2="74" y2="100"/>
+        <line x1="80" y1="120" x2="74" y2="120"/>
+        <line x1="80" y1="140" x2="74" y2="140"/>
+        <line x1="80" y1="160" x2="74" y2="160"/>
+        <line x1="120" y1="80" x2="126" y2="80"/>
+        <line x1="120" y1="100" x2="126" y2="100"/>
+        <line x1="120" y1="120" x2="126" y2="120"/>
+        <line x1="120" y1="140" x2="126" y2="140"/>
+        <line x1="120" y1="160" x2="126" y2="160"/>
+        <line x1="100" y1="65" x2="100" y2="58"/>
+        <line x1="92" y1="65" x2="90" y2="58"/>
+        <line x1="108" y1="65" x2="110" y2="58"/>
+        <line x1="55" y1="74" x2="50" y2="71"/>
+        <line x1="55" y1="80" x2="48" y2="80"/>
+        <line x1="145" y1="89" x2="150" y2="86"/>
+        <line x1="145" y1="95" x2="152" y2="95"/>
+      </g>
+      <!-- Base -->
+      <ellipse cx="100" cy="180" rx="32" ry="6" fill="#A78463" opacity="0.5"/>
+    </svg>`
+  },
+  {
+    id: "vespa", type: "NOGO", palette: "giallo",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wasp-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8C672"/>
+          <stop offset="100%" stop-color="#B58428"/>
+        </linearGradient>
+      </defs>
+      <!-- Ali -->
+      <ellipse cx="80" cy="80" rx="28" ry="18" fill="#E8E5D8" stroke="#7A7565" stroke-width="1.5" opacity="0.7"/>
+      <ellipse cx="120" cy="80" rx="28" ry="18" fill="#E8E5D8" stroke="#7A7565" stroke-width="1.5" opacity="0.7"/>
+      <!-- Venature ali -->
+      <g stroke="#7A7565" stroke-width="0.8" fill="none" opacity="0.6">
+        <path d="M 60 75 Q 80 78 100 75"/>
+        <path d="M 60 85 Q 80 88 100 85"/>
+        <path d="M 100 75 Q 120 78 140 75"/>
+        <path d="M 100 85 Q 120 88 140 85"/>
+      </g>
+      <!-- Corpo: testa -->
+      <ellipse cx="100" cy="100" rx="22" ry="20" fill="#3A3A2E" stroke="#1F1F18" stroke-width="2"/>
+      <!-- Occhi -->
+      <ellipse cx="92" cy="98" rx="5" ry="7" fill="#5C5C4D"/>
+      <ellipse cx="108" cy="98" rx="5" ry="7" fill="#5C5C4D"/>
+      <ellipse cx="93" cy="97" rx="2" ry="2.5" fill="#FAF5E5"/>
+      <ellipse cx="109" cy="97" rx="2" ry="2.5" fill="#FAF5E5"/>
+      <!-- Antenne -->
+      <path d="M 95 85 Q 88 70 90 60" stroke="#3A3A2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M 105 85 Q 112 70 110 60" stroke="#3A3A2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="90" cy="60" r="2" fill="#3A3A2E"/>
+      <circle cx="110" cy="60" r="2" fill="#3A3A2E"/>
+      <!-- Corpo: torace -->
+      <ellipse cx="100" cy="125" rx="20" ry="16" fill="url(#wasp-body)" stroke="#7A5814" stroke-width="2"/>
+      <!-- Corpo: addome a strisce -->
+      <ellipse cx="100" cy="155" rx="22" ry="22" fill="url(#wasp-body)" stroke="#7A5814" stroke-width="2"/>
+      <g stroke="#3A3A2E" stroke-width="3.5" fill="none">
+        <path d="M 82 148 Q 100 145 118 148"/>
+        <path d="M 80 158 Q 100 155 120 158"/>
+        <path d="M 82 168 Q 100 165 118 168"/>
+      </g>
+      <!-- Pungiglione -->
+      <polygon points="100,176 95,180 100,190 105,180" fill="#3A3A2E"/>
+    </svg>`
+  },
+  {
+    id: "pericolo", type: "NOGO", palette: "rosso",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="warn-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D89048"/>
+          <stop offset="100%" stop-color="#A45F42"/>
+        </linearGradient>
+      </defs>
+      <!-- Triangolo cartello -->
+      <polygon points="100,30 175,165 25,165" fill="url(#warn-grad)" stroke="#7A3018" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="100,50 158,155 42,155" fill="#FAEDD8" stroke="#7A3018" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Punto esclamativo -->
+      <rect x="92" y="75" width="16" height="55" rx="4" fill="#7A3018"/>
+      <circle cx="100" cy="142" r="9" fill="#7A3018"/>
+    </svg>`
+  }
+];
+
+/* =========================================================
+   3) STATO DEL GIOCO
+   ========================================================= */
+const state = {
+  levelIdx: 0,         // indice corrente in LEVELS (0..4)
+  streak: 0,           // successi consecutivi (0..STREAK_TO_PROMOTE)
+  isRunning: false,
+  isPaused: false,     // gioco in pausa
+  currentStimulus: null,
+  trialActive: false,
+  reactionTimer: null,
+  itiTimer: null,
+  responded: false,
+  // Statistiche cumulative (utili per debug/eventuale dashboard)
+  stats: { hits: 0, correctRejections: 0, falseAlarms: 0, omissions: 0 }
+};
+
+/* =========================================================
+   4) RIFERIMENTI DOM
+   ========================================================= */
+const $hud          = document.getElementById('hud');
+const $arena        = document.getElementById('arena');
+const $startScreen  = document.getElementById('startScreen');
+const $startBtn     = document.getElementById('startBtn');
+const $stimulusZone = document.getElementById('stimulusZone');
+const $levelBadge   = document.getElementById('levelBadge');
+const $levelName    = document.getElementById('levelName');
+const $streakDots   = document.getElementById('streakDots');
+const $timeProgress = document.getElementById('timeProgress');
+const $timeRing     = document.querySelector('.time-ring');
+// Controlli HUD
+const $audioBtn      = document.getElementById('audioBtn');
+const $audioIcon     = document.getElementById('audioIcon');
+const $pauseBtn      = document.getElementById('pauseBtn');
+const $pauseBtnIcon  = document.getElementById('pauseBtnIcon');
+const $homeBtn       = document.getElementById('homeBtn');
+const $pauseOverlay  = document.getElementById('pauseOverlay');
+const $resumeBtn     = document.getElementById('resumeBtn');
+const $homeConfirm   = document.getElementById('homeConfirm');
+const $cancelHomeBtn = document.getElementById('cancelHomeBtn');
+const $confirmHomeBtn= document.getElementById('confirmHomeBtn');
+
+// Icone SVG per il pulsante pausa/play (toggle)
+const ICON_PAUSE = `<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>`;
+const ICON_PLAY  = `<path d="M7 4v16l13-8z"/>`;
+const ICON_AUDIO_ON  = `<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>`;
+const ICON_AUDIO_OFF = `<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>`;
+
+/* =========================================================
+   5) UTILITY
+   ========================================================= */
+function rand(min, max) { return Math.random() * (max - min) + min; }
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* Ritorna gli stimoli utilizzabili al livello corrente.
+   - Se i distrattori NON sono attivi: usa un sottoinsieme
+     "facile" (variazioni cromatiche più chiare tra GO e NO-GO).
+   - Se i distrattori sono attivi: usa l'intera libreria
+     (anche stimoli che condividono palette: es. mela rossa GO
+     e cartello rosso NO-GO, banana gialla GO e vespa gialla NO-GO).
+*/
+function getActiveStimuli() {
+  const lvl = LEVELS[state.levelIdx];
+  if (lvl.distractors) return STIMULI;
+  // Senza distrattori: escludo le coppie cromaticamente simili
+  // (mantengo solo le accoppiate più discriminabili).
+  const easyIds = ["mela", "banana", "scimmietta", "coniglietto", "uccellino",
+                   "ragnetto", "durian", "cactus"];
+  return STIMULI.filter(s => easyIds.includes(s.id));
+}
+
+/* Sceglie il prossimo stimolo rispettando la noGoRate del livello */
+function pickNextStimulus() {
+  const lvl = LEVELS[state.levelIdx];
+  const pool = getActiveStimuli();
+  const goPool   = pool.filter(s => s.type === 'GO');
+  const noGoPool = pool.filter(s => s.type === 'NOGO');
+  const shouldNoGo = Math.random() < lvl.noGoRate;
+  return shouldNoGo ? pickRandom(noGoPool) : pickRandom(goPool);
+}
+
+/* =========================================================
+   6) AGGIORNAMENTO HUD
+   ========================================================= */
+function renderHUD() {
+  const lvl = LEVELS[state.levelIdx];
+  $levelBadge.textContent = lvl.n;
+  $levelName.textContent  = lvl.name;
+  // Streak dots
+  const dots = $streakDots.querySelectorAll('.streak-dot');
+  dots.forEach((d, i) => d.classList.toggle('lit', i < state.streak));
+}
+
+/* =========================================================
+   7) GESTIONE TRIAL (singolo stimolo)
+   ========================================================= */
+function startTrial() {
+  if (!state.isRunning) return;
+
+  state.responded = false;
+  state.trialActive = true;
+  state.currentStimulus = pickNextStimulus();
+
+  const lvl = LEVELS[state.levelIdx];
+
+  // Inietta lo stimolo
+  injectStimulus(state.currentStimulus);
+
+  // Avvia il time-ring
+  startTimeRing(lvl.reactionMs);
+
+  // Timer della finestra di reazione
+  state.reactionTimer = setTimeout(() => {
+    handleTimeout();
+  }, lvl.reactionMs);
+}
+
+/* Inserisce l'SVG dello stimolo nell'arena */
+function injectStimulus(stim) {
+  // Pulisce eventuali stimoli precedenti
+  const old = $stimulusZone.querySelector('.stimulus');
+  if (old) old.remove();
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'stimulus';
+  wrapper.dataset.id = stim.id;
+  wrapper.dataset.type = stim.type;
+  wrapper.innerHTML = stim.svg;
+  $stimulusZone.appendChild(wrapper);
+}
+
+/* Avvia l'animazione del cerchio del tempo */
+function startTimeRing(durationMs) {
+  const r = 92;
+  const circumference = 2 * Math.PI * r;
+  $timeProgress.setAttribute('stroke-dasharray', circumference);
+  $timeProgress.style.transition = 'none';
+  $timeProgress.style.strokeDashoffset = '0';
+  $timeRing.classList.remove('urgent');
+  // forza reflow
+  void $timeProgress.getBoundingClientRect();
+  $timeProgress.style.transition = `stroke-dashoffset ${durationMs}ms linear`;
+  $timeProgress.style.strokeDashoffset = circumference;
+  // Dopo 70% del tempo, vira al colore "urgenza"
+  setTimeout(() => {
+    if (state.trialActive) $timeRing.classList.add('urgent');
+  }, durationMs * 0.7);
+}
+
+/* =========================================================
+   8) GESTIONE RISPOSTE
+   ========================================================= */
+
+/* Risposta del bambino (clic / spazio) */
+function handleResponse() {
+  if (!state.trialActive || state.responded) return;
+  state.responded = true;
+  state.trialActive = false;
+  clearTimeout(state.reactionTimer);
+
+  const stim = state.currentStimulus;
+  if (stim.type === 'GO') {
+    // HIT — risposta corretta
+    state.stats.hits++;
+    SoundEngine.success();
+    showSuccess();
+    onCorrect();
+  } else {
+    // FALSE ALARM — clic su NO-GO
+    state.stats.falseAlarms++;
+    SoundEngine.error();
+    showError();
+    onIncorrect('falso allarme');
+  }
+}
+
+/* Scadenza del tempo senza risposta */
+function handleTimeout() {
+  if (!state.trialActive) return;
+  state.trialActive = false;
+
+  const stim = state.currentStimulus;
+  if (stim.type === 'NOGO') {
+    // CORRECT REJECTION — il bambino si è correttamente trattenuto
+    state.stats.correctRejections++;
+    SoundEngine.correctReject();
+    showSuccess(/*subtle*/ true);
+    onCorrect();
+  } else {
+    // OMISSION — non ha cliccato uno stimolo GO
+    state.stats.omissions++;
+    SoundEngine.error();
+    showError();
+    onIncorrect('omissione');
+  }
+}
+
+/* Risposta corretta: incrementa streak, eventualmente promuove */
+function onCorrect() {
+  state.streak++;
+  renderHUD();
+
+  if (state.streak >= STREAK_TO_PROMOTE) {
+    state.streak = 0;
+    if (state.levelIdx < LEVELS.length - 1) {
+      state.levelIdx++;
+      SoundEngine.promote();
+      showBanner('up', '↑ Promosso!', `Sei diventato ${LEVELS[state.levelIdx].name}`);
+    } else {
+      // Già al livello massimo: streak resettata, banner di lode
+      SoundEngine.promote();
+      showBanner('up', '★ Maestro!', 'Hai padroneggiato la giungla');
+    }
+    renderHUD();
+    scheduleNextTrial(LEVELS[state.levelIdx].itiMs + 600); // pausa più lunga dopo banner
+    return;
+  }
+  scheduleNextTrial(LEVELS[state.levelIdx].itiMs);
+}
+
+/* Risposta scorretta: scaffolding — torna al livello precedente (min 1) */
+function onIncorrect(reason) {
+  state.streak = 0;
+
+  if (state.levelIdx > 0) {
+    state.levelIdx--;
+    // Suono di regressione dopo il "puff" dell'errore (no sovrapposizione)
+    setTimeout(() => SoundEngine.regress(), 350);
+    showBanner('down', 'Riproviamo!', `Torniamo a ${LEVELS[state.levelIdx].name} — più calma`);
+  } else {
+    // Già al livello minimo: incoraggiamento senza retrocessione
+    showBanner('down', 'Riproviamo!', 'Respira, e riprova senza fretta');
+  }
+  renderHUD();
+  scheduleNextTrial(LEVELS[state.levelIdx].itiMs + 700); // pausa di "respiro" più lunga
+}
+
+/* Pianifica il prossimo trial */
+function scheduleNextTrial(delayMs) {
+  clearTimeout(state.itiTimer);
+  state.itiTimer = setTimeout(startTrial, delayMs);
+}
+
+/* =========================================================
+   9) FEEDBACK VISIVI
+   ========================================================= */
+
+/* Successo: piccolo glow verde + raccolto */
+function showSuccess(subtle = false) {
+  const stim = $stimulusZone.querySelector('.stimulus');
+  if (!stim) return;
+
+  if (!subtle) {
+    // Glow verde
+    const glow = document.createElement('div');
+    glow.className = 'success-glow';
+    $stimulusZone.appendChild(glow);
+    setTimeout(() => glow.remove(), 700);
+  }
+  stim.classList.add('success');
+  setTimeout(() => stim.remove(), 600);
+}
+
+/* Errore: nuvoletta di fumo grigio chiaro morbida */
+function showError() {
+  const stim = $stimulusZone.querySelector('.stimulus');
+  if (!stim) return;
+
+  stim.classList.add('error');
+  // Crea SVG di fumo
+  const smoke = document.createElement('div');
+  smoke.className = 'smoke-puff';
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 200');
+  svg.style.width = '100%';
+  svg.style.height = '100%';
+
+  // 6 cerchi di fumo che salgono
+  const positions = [
+    { cx: 90,  cy: 100, r: 22, dx: -25 },
+    { cx: 110, cy: 95,  r: 26, dx: 18 },
+    { cx: 100, cy: 110, r: 30, dx: 0 },
+    { cx: 80,  cy: 115, r: 18, dx: -35 },
+    { cx: 120, cy: 115, r: 18, dx: 35 },
+    { cx: 100, cy: 130, r: 22, dx: 8 }
+  ];
+
+  positions.forEach((p, i) => {
+    const c = document.createElementNS(svgNS, 'circle');
+    c.setAttribute('cx', p.cx);
+    c.setAttribute('cy', p.cy);
+    c.setAttribute('r', p.r);
+    c.setAttribute('fill', i % 2 === 0 ? '#C8C4BC' : '#D8D4CC');
+    c.setAttribute('opacity', '0.85');
+    c.style.setProperty('--dx', p.dx + 'px');
+    c.style.animationDelay = (i * 60) + 'ms';
+    svg.appendChild(c);
+  });
+
+  smoke.appendChild(svg);
+  $stimulusZone.appendChild(smoke);
+
+  setTimeout(() => stim.remove(),  500);
+  setTimeout(() => smoke.remove(), 1200);
+}
+
+/* Banner promozione/regressione */
+let bannerTimer;
+function showBanner(direction, title, subtitle) {
+  // Rimuove banner esistente
+  const old = document.querySelector('.banner');
+  if (old) old.remove();
+  clearTimeout(bannerTimer);
+
+  const b = document.createElement('div');
+  b.className = `banner ${direction}`;
+  b.innerHTML = `<h2>${title}</h2><p>${subtitle}</p>`;
+  document.body.appendChild(b);
+
+  bannerTimer = setTimeout(() => {
+    b.classList.add('gone');
+    setTimeout(() => b.remove(), 400);
+  }, 1400);
+}
+
+/* =========================================================
+   10) PAUSA / HOME / AUDIO
+   ========================================================= */
+
+/* Toggle pausa: ferma timer attivi e stimolo corrente */
+function togglePause() {
+  if (!state.isRunning) return;
+
+  if (state.isPaused) {
+    // RIPRENDI
+    state.isPaused = false;
+    SoundEngine.resume();
+    $pauseOverlay.classList.add('hidden');
+    $pauseBtnIcon.innerHTML = ICON_PAUSE;
+    $pauseBtn.setAttribute('aria-label', 'Pausa');
+    // Riparte con un nuovo stimolo dopo breve pausa di transizione
+    scheduleNextTrial(700);
+  } else {
+    // METTI IN PAUSA
+    state.isPaused = true;
+    SoundEngine.pause();
+    clearTimeout(state.reactionTimer);
+    clearTimeout(state.itiTimer);
+    state.trialActive = false;
+    // Rimuove eventuale stimolo a video
+    const stim = $stimulusZone.querySelector('.stimulus');
+    if (stim) stim.remove();
+    // Reset visivo del time-ring
+    const r = 92;
+    $timeProgress.style.transition = 'none';
+    $timeProgress.style.strokeDashoffset = '0';
+    $timeRing.classList.remove('urgent');
+    // Mostra overlay
+    $pauseOverlay.classList.remove('hidden');
+    $pauseBtnIcon.innerHTML = ICON_PLAY;
+    $pauseBtn.setAttribute('aria-label', 'Riprendi');
+  }
+}
+
+/* Apre il dialog di conferma "torna a casa" (mette in pausa il gioco) */
+function askReturnHome() {
+  if (!state.isRunning) return;
+  // Pausa "morbida" durante la conferma
+  clearTimeout(state.reactionTimer);
+  clearTimeout(state.itiTimer);
+  state.trialActive = false;
+  const stim = $stimulusZone.querySelector('.stimulus');
+  if (stim) stim.remove();
+  SoundEngine.click();
+  $homeConfirm.classList.remove('hidden');
+}
+
+/* Annulla il ritorno a casa: riprende il gioco */
+function cancelReturnHome() {
+  $homeConfirm.classList.add('hidden');
+  SoundEngine.click();
+  if (state.isPaused) {
+    // Resta in pausa se l'utente aveva premuto pausa prima di home
+    return;
+  }
+  scheduleNextTrial(700);
+}
+
+/* Conferma il ritorno a casa: reset stato e mostra start screen */
+function returnHome() {
+  // Reset completo
+  state.isRunning = false;
+  state.isPaused = false;
+  state.levelIdx = 0;
+  state.streak = 0;
+  state.trialActive = false;
+  state.stats = { hits: 0, correctRejections: 0, falseAlarms: 0, omissions: 0 };
+  clearTimeout(state.reactionTimer);
+  clearTimeout(state.itiTimer);
+
+  // Pulisce arena e banner
+  const stim = $stimulusZone.querySelector('.stimulus');
+  if (stim) stim.remove();
+  document.querySelectorAll('.banner').forEach(b => b.remove());
+
+  // Reset icona pausa
+  $pauseBtnIcon.innerHTML = ICON_PAUSE;
+  $pauseBtn.setAttribute('aria-label', 'Pausa');
+
+  // Nasconde HUD/arena/dialog, mostra start screen
+  $hud.style.display = 'none';
+  $arena.style.display = 'none';
+  $homeConfirm.classList.add('hidden');
+  $pauseOverlay.classList.add('hidden');
+  $startScreen.classList.remove('hidden');
+
+  SoundEngine.click();
+}
+
+/* Toggle audio on/off */
+function toggleAudio() {
+  const enabled = SoundEngine.toggle();
+  if (enabled) {
+    $audioIcon.innerHTML = ICON_AUDIO_ON;
+    $audioBtn.classList.remove('muted');
+    $audioBtn.setAttribute('aria-label', 'Disattiva audio');
+    SoundEngine.click();
+  } else {
+    $audioIcon.innerHTML = ICON_AUDIO_OFF;
+    $audioBtn.classList.add('muted');
+    $audioBtn.setAttribute('aria-label', 'Attiva audio');
+  }
+}
+
+/* =========================================================
+   11) AVVIO E INPUT GLOBALI
+   ========================================================= */
+
+function startGame() {
+  // Inizializza audio al primo gesto utente (autoplay policy)
+  SoundEngine.init();
+  SoundEngine.click();
+
+  state.isRunning = true;
+  state.isPaused = false;
+  state.levelIdx = 0;
+  state.streak = 0;
+  state.stats = { hits: 0, correctRejections: 0, falseAlarms: 0, omissions: 0 };
+
+  $startScreen.classList.add('hidden');
+  $pauseOverlay.classList.add('hidden');
+  $homeConfirm.classList.add('hidden');
+  $hud.style.display = 'flex';
+  $arena.style.display = 'flex';
+  $pauseBtnIcon.innerHTML = ICON_PAUSE;
+
+  renderHUD();
+  // Piccola pausa iniziale prima del primo stimolo
+  scheduleNextTrial(700);
+}
+
+/* Listener: clic / tap sull'arena */
+$stimulusZone.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (state.isPaused) return;
+  handleResponse();
+});
+
+/* Listener: tastiera */
+document.addEventListener('keydown', (e) => {
+  // Spazio = avvio gioco oppure risposta GO
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!state.isRunning) {
+      startGame();
+    } else if (!state.isPaused && $homeConfirm.classList.contains('hidden')) {
+      // Risposta valida solo se non in pausa e nessun dialog aperto
+      handleResponse();
+    }
+  }
+  // Enter sulla home
+  else if (e.code === 'Enter' && !state.isRunning) {
+    startGame();
+  }
+  // P o Escape = pausa/riprendi (solo durante il gioco)
+  else if ((e.code === 'KeyP' || e.code === 'Escape') && state.isRunning) {
+    e.preventDefault();
+    if (!$homeConfirm.classList.contains('hidden')) {
+      // Se è aperto il dialog home, ESC lo chiude
+      if (e.code === 'Escape') cancelReturnHome();
+    } else {
+      togglePause();
+    }
+  }
+});
+
+/* Listener: bottoni schermata iniziale e controlli */
+$startBtn.addEventListener('click', startGame);
+$resumeBtn.addEventListener('click', togglePause);
+$pauseBtn.addEventListener('click', togglePause);
+$homeBtn.addEventListener('click', askReturnHome);
+$cancelHomeBtn.addEventListener('click', cancelReturnHome);
+$confirmHomeBtn.addEventListener('click', returnHome);
+$audioBtn.addEventListener('click', toggleAudio);
+
+/* Accessibilità: focus visibile e attivazione tramite tastiera sull'area gioco */
+$stimulusZone.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (!state.isPaused) handleResponse();
+  }
+});
+
+</script>
+</body>
+</html>
